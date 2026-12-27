@@ -29,6 +29,20 @@ class CandleAuditTests(unittest.TestCase):
         self.assertTrue(result.as_dict()["ok"])
         self.assertEqual(result.rows, 4)
 
+    def test_interleaved_symbols_with_offsets(self):
+        result = audit_candles(EXAMPLES / "candles_interleaved.csv")
+        self.assertTrue(result.as_dict()["ok"], result.issues)
+        self.assertEqual(result.rows, 4)
+
+    def test_bad_offset_in_interleaved_candles(self):
+        with (EXAMPLES / "candles_interleaved.csv").open(newline="") as source:
+            header, *rows = csv.reader(source)
+        rows[1][0] = "2025-12-31T19:00:00-25:00"
+        result = audit_candles(self._temp_csv(header, rows))
+        self.assertFalse(result.as_dict()["ok"])
+        self.assertEqual([issue.code for issue in result.issues], ["BAD_VALUE"])
+        self.assertEqual(result.issues[0].symbol, "BETA")
+
     def test_bad_candles(self):
         codes = {i.code for i in audit_candles(EXAMPLES / "candles_bad.csv").issues}
         self.assertTrue({"GAP", "INVALID_OHLC", "DUPLICATE"}.issubset(codes))

@@ -2,6 +2,11 @@
 
 CandleAudit is designed to flag common mistakes in CSV inputs **before** someone treats backtest results as evidence. All examples below are synthetic.
 
+The [interleaved example](../examples/candles_interleaved.csv) alternates ALPHA and BETA.
+The first two rows both represent midnight UTC, one at +05:30 and the other at -05:00.
+Each symbol's next candle opens four hours later. These rows pass because the audit
+checks intervals separately for each symbol.
+
 ## Install
 
 From a fresh checkout of this repository, with Python 3.10 or newer:
